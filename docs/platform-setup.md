@@ -66,6 +66,20 @@ Use the `workspaceId` body or query field when a user belongs to multiple worksp
 
 The checkout layer supports ProwlPay's documented payment-link API at `https://api.prowlpay.co.ke/v1/payment-links`. Configure `POWLPAY_API_KEY`, `POWLPAY_PAYMENT_CHANNEL_ID`, and `POWLPAY_WEBHOOK_SECRET`. The payment channel ID is the UUID returned by ProwlPay's **Payment channels** dashboard/API for your Till channel; it is not the Till number itself.
 
+The production environment block is:
+
+```env
+PAYMENT_PROVIDER=powlpay
+PROWLPAY_BASE_URL=https://api.prowlpay.co.ke
+PROWLPAY_API_KEY=pwp_live_...
+PROWLPAY_PAYMENT_CHANNEL_ID=channel_uuid
+PROWLPAY_WEBHOOK_SECRET=your_webhook_secret
+PAYMENT_MOCK=false
+NODE_ENV=production
+```
+
+Replace the placeholder values with secrets from ProwlPay. Never commit live values.
+
 ProwlPay payment links use M-PESA and KES amounts. Configure paid plans with `currency = KES`; the current database stores plan prices in minor units, so `1900` becomes `KES 19.00` when a link is created. The adapter sends the documented `title`, `amount`, `paymentMethod`, and `paymentChannelId` fields.
 
 Payment webhooks must send an HMAC SHA-256 signature in ProwlPay's `X-ProwlPay-Signature` header. Duplicate provider event IDs are ignored by the database.
