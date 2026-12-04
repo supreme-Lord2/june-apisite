@@ -1,0 +1,86 @@
+services:
+  - type: web
+    name: junex-apis
+    runtime: node
+    plan: free
+    region: oregon
+    buildCommand: npm ci --omit=dev
+    startCommand: npm run migrate && npm start
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: API_NAME
+        value: JUNEX APIs
+      - key: API_VERSION
+        value: 2.1.0-ai
+      - key: REQUIRE_API_KEY
+        value: "true"
+      - key: CORS_ORIGINS
+        sync: false
+      - key: API_KEYS_JSON
+        sync: false
+      - key: DATABASE_URL
+        fromDatabase:
+          name: junex-apis-db
+          property: connectionString
+      - key: DATABASE_SSL
+        value: "true"
+      - key: DB_POOL_MAX
+        value: "5"
+      - key: REDIS_URL
+        sync: false
+      - key: AI_PROVIDER
+        value: openai-compatible
+      - key: AI_BASE_URL
+        value: https://api.openai.com/v1
+      - key: AI_DEFAULT_MODEL
+        value: gpt-4o-mini
+      - key: AI_API_KEY
+        sync: false
+      - key: OPENAI_API_KEY
+        sync: false
+      - key: AI_MOCK
+        value: "false"
+      - key: AI_TIMEOUT_MS
+        value: "45000"
+      - key: SELF_PING_ENABLED
+        value: "true"
+      - key: SELF_PING_PATH
+        value: /health
+      - key: SELF_PING_INTERVAL_MS
+        value: "300000"
+      - key: SELF_PING_TIMEOUT_MS
+        value: "15000"
+      - key: GITHUB_CLIENT_ID
+        sync: false
+      - key: GITHUB_CLIENT_SECRET
+        sync: false
+      - key: GITHUB_CALLBACK_URL
+        sync: false
+      - key: GOOGLE_CLIENT_ID
+        sync: false
+      - key: GOOGLE_CLIENT_SECRET
+        sync: false
+      - key: GOOGLE_CALLBACK_URL
+        sync: false
+      - key: PAYMENT_PROVIDER
+        value: powlpay
+      - key: POWLPAY_BASE_URL
+        value: https://api.prowlpay.co.ke
+      - key: POWLPAY_API_KEY
+        sync: false
+      - key: POWLPAY_PAYMENT_CHANNEL_ID
+        sync: false
+      - key: POWLPAY_WEBHOOK_SECRET
+        sync: false
+      - key: CARD_WEBHOOK_SECRET
+        sync: false
+
+databases:
+  - name: junex-apis-db
+    plan: free
+    region: oregon
+    databaseName: junex
+    user: junex

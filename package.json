@@ -1,0 +1,32 @@
+{
+  "name": "supreme-media-api",
+  "version": "2.1.0",
+  "description": "JUNEX APIs — production-ready media and developer APIs",
+  "main": "index.js",
+  "type": "commonjs",
+  "scripts": {
+    "start": "node index.js",
+    "dev": "node --watch index.js",
+    "test": "node --test",
+    "check": "node --check index.js && node --check rateLimit.js && node --check lib/security.js && node --check lib/apiKeys.js && node --check routes/platform.js && node --check scripts/migrate.js",
+    "migrate": "node scripts/migrate.js"
+  },
+  "engines": {
+    "node": ">=18.0.0",
+    "npm": ">=9.0.0"
+  },
+  "author": "JUNEX",
+  "license": "MIT",
+  "dependencies": {
+    "@distube/ytdl-core": "^4.16.12",
+    "axios": "^1.6.8",
+    "chalk": "^4.1.2",
+    "cheerio": "^1.0.0",
+    "express": "^4.19.2",
+    "pg": "^8.13.1",
+    "play-dl": "^1.9.7",
+    "redis": "latest",
+    "uuid": "latest",
+    "yt-search": "^2.13.1"
+  }
+}
