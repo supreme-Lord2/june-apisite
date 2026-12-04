@@ -34,6 +34,18 @@ Login routes are:
 
 Sessions use an HTTP-only `junex_session` cookie. Production cookies are marked Secure.
 
+## Email and password
+
+The hosted portal also supports first-party email/password accounts at `/auth.html`.
+
+```text
+POST /api/platform/auth/register
+POST /api/platform/auth/login
+POST /api/platform/auth/logout
+```
+
+Registration creates a free workspace and subscription automatically. Passwords are salted and hashed with Node.js `scrypt`; plaintext passwords are never stored. Passwords must be 8–128 characters. The same HTTP-only `junex_session` cookie is used for dashboard, API-key, and checkout access.
+
 ## Platform routes
 
 The initial platform API includes:

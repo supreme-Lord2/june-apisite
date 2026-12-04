@@ -7,6 +7,7 @@ const { createState, consumeState, authorizationUrl, exchangeCode, profile } = r
 const { createSession, getUserFromRequest, setSessionCookie } = require('../lib/session');
 const { createApiKey, listApiKeys, revokeApiKey } = require('../lib/apiKeyService');
 const { createCheckout, providerName, verifyWebhook } = require('../lib/payments');
+const { hashPassword, verifyPassword, validatePassword, normalizeEmail } = require('../lib/password');
 
 function unavailable(res) {
     return res.status(503).json({ status: false, code: 'PLATFORM_NOT_CONFIGURED', error: 'The platform database is not configured yet.' });
@@ -21,6 +22,17 @@ function requireDatabase(req, res, next) {
     next();
 }
 
+function validateEmail(email) {
+    const normalized = normalizeEmail(email);
+    if (!normalized || normalized.length > 254 || !/^\S+@\S+\.\S+$/.test(normalized)) {
+        const error = new Error('Enter a valid email address.');
+        error.statusCode = 400;
+        error.code = 'INVALID_EMAIL';
+        throw error;
+    }
+    return normalized;
+}
+
 async function currentUser(req, res, next) {
     try {
         req.user = await getUserFromRequest(req);
@@ -29,6 +41,52 @@ async function currentUser(req, res, next) {
         next();
     } catch (error) { next(error); }
 }
+
+async function startUserSession(res, userId) {
+    const session = await createSession(userId);
+    setSessionCookie(res, session);
+}
+
+router.post('/auth/register', requireDatabase, async (req, res, next) => {
+    try {
+        const email = validateEmail(req.body && req.body.email);
+        validatePassword(req.body && req.body.password);
+        const displayName = typeof req.body.displayName === 'string' && req.body.displayName.trim()
+            ? req.body.displayName.trim().slice(0, 100)
+            : email.split('@')[0];
+        const existing = await query('SELECT id FROM users WHERE email = $1 LIMIT 1', [email]);
+        if (existing.rows[0]) return res.status(409).json({ status: false, code: 'EMAIL_ALREADY_REGISTERED', error: 'An account already exists for this email. Sign in instead.' });
+        const created = await query(`INSERT INTO users (email, password_hash, display_name) VALUES ($1, $2, $3) RETURNING id, email, display_name, avatar_url, status`, [email, hashPassword(req.body.password), displayName]);
+        const user = created.rows[0];
+        const workspace = await query(`INSERT INTO workspaces (name, slug, owner_id) VALUES ($1, $2, $3) RETURNING id`, [`${displayName}'s Workspace`, `${user.id}-workspace`, user.id]);
+        await query(`INSERT INTO workspace_members (workspace_id, user_id, role) VALUES ($1, $2, 'owner')`, [workspace.rows[0].id, user.id]);
+        const freePlan = await query(`SELECT id FROM plans WHERE slug = 'free' LIMIT 1`);
+        if (freePlan.rows[0]) await query(`INSERT INTO subscriptions (workspace_id, plan_id, status) VALUES ($1, $2, 'active')`, [workspace.rows[0].id, freePlan.rows[0].id]);
+        await startUserSession(res, user.id);
+        return res.status(201).json({ status: true, user, redirect: '/dashboard.html' });
+    } catch (error) { next(error); }
+});
+
+router.post('/auth/login', requireDatabase, async (req, res, next) => {
+    try {
+        const email = validateEmail(req.body && req.body.email);
+        validatePassword(req.body && req.body.password);
+        const result = await query('SELECT id, email, display_name, avatar_url, status, password_hash FROM users WHERE email = $1 LIMIT 1', [email]);
+        const user = result.rows[0];
+        if (!user || !verifyPassword(req.body.password, user.password_hash)) return res.status(401).json({ status: false, code: 'INVALID_CREDENTIALS', error: 'Email or password is incorrect.' });
+        if (user.status !== 'active') return res.status(403).json({ status: false, code: 'ACCOUNT_NOT_ACTIVE', error: 'This account is not active.' });
+        delete user.password_hash;
+        await startUserSession(res, user.id);
+        return res.json({ status: true, user, redirect: '/dashboard.html' });
+    } catch (error) { next(error); }
+});
+
+router.post('/auth/logout', async (req, res, next) => {
+    try {
+        res.clearCookie('junex_session', { httpOnly: true, sameSite: 'lax', secure: process.env.NODE_ENV === 'production', path: '/' });
+        return res.json({ status: true });
+    } catch (error) { next(error); }
+});
 
 router.get('/auth/:provider', requireDatabase, async (req, res, next) => {
     try {
