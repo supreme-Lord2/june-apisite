@@ -36,6 +36,7 @@ document.addEventListener('DOMContentLoaded', async function () {
         
         setupApiLinks(set);
         setupApiContent(endpoints);
+        setupCategoryNavigation(endpoints);
         setupApiButtonHandlers();
         setupSearchFunctionality();
     } catch (error) {
@@ -123,6 +124,7 @@ document.addEventListener('DOMContentLoaded', async function () {
         gtw.endpoints.forEach(category => {
             const heading = document.createElement('div');
             heading.className = 'category-heading';
+            heading.id = `category-${slugify(category.name)}`;
             const iconSpan = document.createElement('span');
             iconSpan.className = 'cat-icon material-icons';
             iconSpan.textContent = getCategoryIcon(category.name);
@@ -145,6 +147,24 @@ document.addEventListener('DOMContentLoaded', async function () {
                 const itemElement = createApiItemElement(itemName, item, isLastItem);
                 row.appendChild(itemElement);
             });
+        });
+    }
+
+    function slugify(value) {
+        return String(value || 'other').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+    }
+
+    function setupCategoryNavigation(gtw) {
+        const nav = document.getElementById('category-nav');
+        if (!nav) return;
+        nav.innerHTML = '';
+        gtw.endpoints.forEach(category => {
+            const link = document.createElement('a');
+            link.href = `#category-${slugify(category.name)}`;
+            link.className = 'px-3 py-1.5 rounded-full text-xs font-semibold transition-colors';
+            link.style.cssText = 'background:rgba(139,92,246,0.12);color:#c4b5fd;border:1px solid rgba(139,92,246,0.25);';
+            link.textContent = `${category.name} (${category.items.length})`;
+            nav.appendChild(link);
         });
     }
 

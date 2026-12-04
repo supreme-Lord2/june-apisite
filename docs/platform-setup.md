@@ -128,11 +128,10 @@ Configure an OpenAI-compatible provider with `AI_BASE_URL`, `AI_API_KEY`, and `A
 
 ## Audio endpoint
 
-The authenticated `GET /media/audio` endpoint resolves YouTube audio through the existing media scraper and accepts an MP3Cow URL when the caller supplies the CAPTCHA value they solved on the current MP3Cow challenge:
+The authenticated `GET /media/audio` endpoint resolves YouTube audio through the configured media provider. It accepts YouTube URLs only and does not require a CAPTCHA:
 
 ```text
 GET /media/audio?url=https://www.youtube.com/watch?v=...&bitrate=128
-GET /media/audio?url=https://mp3cow.com/?v=...&captcha=2357
 ```
 
-JUNEX does not bypass or solve MP3Cow CAPTCHAs. A fresh user-supplied CAPTCHA value is required for MP3Cow requests.
+Supported bitrates are `128`, `256`, and `320` kbps. MP3Cow URLs are not supported by this endpoint because their provider requires an interactive CAPTCHA challenge.

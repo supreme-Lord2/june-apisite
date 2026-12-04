@@ -15,7 +15,7 @@ The public API documentation is available at `/`. Runtime metadata is available 
 
 ## Endpoint groups
 
-- `api/media/` — Facebook, TikTok, YouTube, Spotify, and media utilities.
+- `api/media/` — Facebook, TikTok, YouTube, Spotify, search, metadata, and media utilities.
 - `api/ai/` — authenticated chat, summarization, translation, and moderation endpoints.
 - `routes/` — platform routes for OAuth, workspaces, API keys, plans, checkout, and webhooks.
 

@@ -1,20 +1,23 @@
 'use strict';
 
 const ytv = require('../../lib/ytv');
-const { resolve: resolveMp3Cow } = require('../../lib/mp3cow');
 
 module.exports = {
     name: 'Audio',
-    desc: 'Resolve audio from supported video URLs or an MP3Cow link (MP3Cow requires a user-solved captcha value)',
+    desc: 'Resolve YouTube audio as an MP3 download URL',
     category: 'Downloader',
-    params: ['apikey', 'url', 'bitrate', 'captcha'],
+    params: ['apikey', 'url', 'bitrate'],
     async run(req, res) {
-        const { url, bitrate = '128', captcha } = req.query;
+        const { url, bitrate = '128' } = req.query;
         if (!url) return res.status(400).json({ status: false, code: 'URL_REQUIRED', error: 'url is required' });
         try {
             const parsed = new URL(url);
             if (parsed.hostname === 'mp3cow.com' || parsed.hostname.endsWith('.mp3cow.com')) {
-                return res.json(await resolveMp3Cow({ id: url, captcha }));
+                return res.status(400).json({
+                    status: false,
+                    code: 'UNSUPPORTED_AUDIO_SOURCE',
+                    error: 'Only YouTube URLs are supported by this CAPTCHA-free audio endpoint.',
+                });
             }
             const videoId = ytv.extractVideoId(url);
             const audio = await ytv.getAudioUrl(videoId, bitrate);
