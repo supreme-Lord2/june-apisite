@@ -125,3 +125,14 @@ curl -X POST 'https://YOUR_DOMAIN/ai/summarize' \
 ```
 
 Configure an OpenAI-compatible provider with `AI_BASE_URL`, `AI_API_KEY`, and `AI_DEFAULT_MODEL`. `AI_PLAN_LIMITS_JSON` can override input and output limits by plan. Set `AI_MOCK=true` only in local development or tests; mock mode is disabled when `NODE_ENV=production`.
+
+## Audio endpoint
+
+The authenticated `GET /media/audio` endpoint resolves YouTube audio through the existing media scraper and accepts an MP3Cow URL when the caller supplies the CAPTCHA value they solved on the current MP3Cow challenge:
+
+```text
+GET /media/audio?url=https://www.youtube.com/watch?v=...&bitrate=128
+GET /media/audio?url=https://mp3cow.com/?v=...&captcha=2357
+```
+
+JUNEX does not bypass or solve MP3Cow CAPTCHAs. A fresh user-supplied CAPTCHA value is required for MP3Cow requests.
